@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "intrusion-detection-system"
+version = "0.1.0"
+description = "Intrusion Detection System Using Machine Learning Algorithms"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["joblib>=1.4", "numpy>=2.0", "pandas>=2.2", "scikit-learn>=1.5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+ids = "intrusion_detection.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
