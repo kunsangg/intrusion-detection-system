@@ -55,6 +55,32 @@ are rare. Reports also give:
 Expect test scores to be clearly lower than validation scores. The test file
 deliberately contains attack types that are missing from the training file.
 
+## Results
+
+Gradient boosting had the best validation score on both tasks. Scores on the
+22,544-record test file:
+
+| Task | Accuracy | Macro F1 | Attacks detected | False alarms |
+|---|---|---|---|---|
+| binary | 81.0% | 0.809 | 68.8% | 2.9% |
+| family | 78.7% | 0.641 | 67.6% | 2.8% |
+
+Full comparisons: [binary](reports/binary.md) and [family](reports/family.md).
+
+What the binary results show:
+
+- **Validation scores are misleading here.** Macro F1 was 0.999 on validation
+  and 0.809 on the test file, whose mix of attacks is different.
+- **New attacks are harder.** The model caught 78.7% of attack types it had
+  trained on and 44.7% of those it had not.
+- **Attacks that look like normal logins get through.** It caught 87.1% of DoS
+  and 82.8% of probe records, but only 10.5% of R2L and 20.9% of U2R. It missed
+  all 1,231 password-guessing records, although that attack is in the training
+  file.
+- **The selected model is not the top test scorer.** The decision tree reached
+  0.815 on the test file. Switching to it for that reason would mean choosing on
+  the test set.
+
 ## Limitations
 
 - NSL-KDD derives from 1998 traffic. Good scores here do not show that a model

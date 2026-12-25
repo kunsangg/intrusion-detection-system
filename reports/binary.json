@@ -1,0 +1,663 @@
+{
+  "task": "binary",
+  "selected": "gradient_boosting",
+  "train_records": 100778,
+  "validation_records": 25195,
+  "test_records": 22544,
+  "results": {
+    "logistic_regression": {
+      "fit_seconds": 2.34,
+      "validation": {
+        "accuracy": 0.9764635840444532,
+        "macro_f1": 0.9763436440572506,
+        "detection_rate": 0.9725396554664847,
+        "false_alarm_rate": 0.0201202761897691,
+        "per_class": {
+          "attack": {
+            "precision": 0.9767880085653105,
+            "recall": 0.9725396554664847,
+            "f1-score": 0.9746592025981796,
+            "support": 11726.0
+          },
+          "normal": {
+            "precision": 0.9761834319526628,
+            "recall": 0.9798797238102309,
+            "f1-score": 0.9780280855163215,
+            "support": 13469.0
+          },
+          "accuracy": 0.9764635840444532,
+          "macro avg": {
+            "precision": 0.9764857202589866,
+            "recall": 0.9762096896383579,
+            "f1-score": 0.9763436440572506,
+            "support": 25195.0
+          },
+          "weighted avg": {
+            "precision": 0.9764648078351755,
+            "recall": 0.9764635840444532,
+            "f1-score": 0.9764601743792654,
+            "support": 25195.0
+          }
+        },
+        "confusion_matrix": {
+          "classes": [
+            "attack",
+            "normal"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              11404,
+              322
+            ],
+            [
+              271,
+              13198
+            ]
+          ]
+        }
+      },
+      "test": {
+        "accuracy": 0.7537260468417317,
+        "macro_f1": 0.7533080345947888,
+        "detection_rate": 0.6258863866593938,
+        "false_alarm_rate": 0.07733498094943878,
+        "per_class": {
+          "attack": {
+            "precision": 0.9144939086872367,
+            "recall": 0.6258863866593938,
+            "f1-score": 0.7431532198371577,
+            "support": 12833.0
+          },
+          "normal": {
+            "precision": 0.6511154712593562,
+            "recall": 0.9226650190505612,
+            "f1-score": 0.7634628493524199,
+            "support": 9711.0
+          },
+          "accuracy": 0.7537260468417317,
+          "macro avg": {
+            "precision": 0.7828046899732964,
+            "recall": 0.7742757028549775,
+            "f1-score": 0.7533080345947888,
+            "support": 22544.0
+          },
+          "weighted avg": {
+            "precision": 0.8010416373129399,
+            "recall": 0.7537260468417317,
+            "f1-score": 0.7519017477036726,
+            "support": 22544.0
+          }
+        },
+        "confusion_matrix": {
+          "classes": [
+            "attack",
+            "normal"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              8032,
+              4801
+            ],
+            [
+              751,
+              8960
+            ]
+          ]
+        },
+        "known_attacks": {
+          "records": 9083,
+          "detection_rate": 0.7149620169547506
+        },
+        "novel_attacks": {
+          "records": 3750,
+          "detection_rate": 0.41013333333333335
+        }
+      }
+    },
+    "naive_bayes": {
+      "fit_seconds": 0.42,
+      "validation": {
+        "accuracy": 0.9397102599722167,
+        "macro_f1": 0.9395878768629562,
+        "detection_rate": 0.9611973392461197,
+        "false_alarm_rate": 0.07899621352735912,
+        "per_class": {
+          "attack": {
+            "precision": 0.9137413862991488,
+            "recall": 0.9611973392461197,
+            "f1-score": 0.9368687918207889,
+            "support": 11726.0
+          },
+          "normal": {
+            "precision": 0.9646189735614308,
+            "recall": 0.9210037864726409,
+            "f1-score": 0.9423069619051236,
+            "support": 13469.0
+          },
+          "accuracy": 0.9397102599722167,
+          "macro avg": {
+            "precision": 0.9391801799302898,
+            "recall": 0.9411005628593803,
+            "f1-score": 0.9395878768629562,
+            "support": 25195.0
+          },
+          "weighted avg": {
+            "precision": 0.9409400456694872,
+            "recall": 0.9397102599722167,
+            "f1-score": 0.9397759842345973,
+            "support": 25195.0
+          }
+        },
+        "confusion_matrix": {
+          "classes": [
+            "attack",
+            "normal"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              11271,
+              455
+            ],
+            [
+              1064,
+              12405
+            ]
+          ]
+        }
+      },
+      "test": {
+        "accuracy": 0.7908090844570618,
+        "macro_f1": 0.7908071811772288,
+        "detection_rate": 0.6919660250915608,
+        "false_alarm_rate": 0.07857069302852436,
+        "per_class": {
+          "attack": {
+            "precision": 0.9208752462926475,
+            "recall": 0.6919660250915608,
+            "f1-score": 0.7901761879337961,
+            "support": 12833.0
+          },
+          "normal": {
+            "precision": 0.6935896442136269,
+            "recall": 0.9214293069714756,
+            "f1-score": 0.7914381744206616,
+            "support": 9711.0
+          },
+          "accuracy": 0.7908090844570618,
+          "macro avg": {
+            "precision": 0.8072324452531372,
+            "recall": 0.8066976660315182,
+            "f1-score": 0.7908071811772288,
+            "support": 22544.0
+          },
+          "weighted avg": {
+            "precision": 0.8229702391160432,
+            "recall": 0.7908090844570618,
+            "f1-score": 0.7907197982413701,
+            "support": 22544.0
+          }
+        },
+        "confusion_matrix": {
+          "classes": [
+            "attack",
+            "normal"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              8880,
+              3953
+            ],
+            [
+              763,
+              8948
+            ]
+          ]
+        },
+        "known_attacks": {
+          "records": 9083,
+          "detection_rate": 0.7151822085214137
+        },
+        "novel_attacks": {
+          "records": 3750,
+          "detection_rate": 0.6357333333333334
+        }
+      }
+    },
+    "knn": {
+      "fit_seconds": 0.23,
+      "validation": {
+        "accuracy": 0.9976185751141099,
+        "macro_f1": 0.9976070965566695,
+        "detection_rate": 0.997356302234351,
+        "false_alarm_rate": 0.002153092285990051,
+        "per_class": {
+          "attack": {
+            "precision": 0.9975264414875469,
+            "recall": 0.997356302234351,
+            "f1-score": 0.9974413646055437,
+            "support": 11726.0
+          },
+          "normal": {
+            "precision": 0.9976987602999035,
+            "recall": 0.99784690771401,
+            "f1-score": 0.9977728285077951,
+            "support": 13469.0
+          },
+          "accuracy": 0.9976185751141099,
+          "macro avg": {
+            "precision": 0.9976126008937252,
+            "recall": 0.9976016049741805,
+            "f1-score": 0.9976070965566695,
+            "support": 25195.0
+          },
+          "weighted avg": {
+            "precision": 0.9976185614352995,
+            "recall": 0.9976185751141099,
+            "f1-score": 0.9976185619581701,
+            "support": 25195.0
+          }
+        },
+        "confusion_matrix": {
+          "classes": [
+            "attack",
+            "normal"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              11695,
+              31
+            ],
+            [
+              29,
+              13440
+            ]
+          ]
+        }
+      },
+      "test": {
+        "accuracy": 0.7802075940383251,
+        "macro_f1": 0.7794934053891955,
+        "detection_rate": 0.6353152029922855,
+        "false_alarm_rate": 0.028318401812377717,
+        "per_class": {
+          "attack": {
+            "precision": 0.9673706691979117,
+            "recall": 0.6353152029922855,
+            "f1-score": 0.7669441700766662,
+            "support": 12833.0
+          },
+          "normal": {
+            "precision": 0.6684613204873902,
+            "recall": 0.9716815981876222,
+            "f1-score": 0.7920426407017249,
+            "support": 9711.0
+          },
+          "accuracy": 0.7802075940383251,
+          "macro avg": {
+            "precision": 0.8179159948426509,
+            "recall": 0.8034984005899539,
+            "f1-score": 0.7794934053891955,
+            "support": 22544.0
+          },
+          "weighted avg": {
+            "precision": 0.8386131867046597,
+            "recall": 0.7802075940383251,
+            "f1-score": 0.7777555277878064,
+            "support": 22544.0
+          }
+        },
+        "confusion_matrix": {
+          "classes": [
+            "attack",
+            "normal"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              8153,
+              4680
+            ],
+            [
+              275,
+              9436
+            ]
+          ]
+        },
+        "known_attacks": {
+          "records": 9083,
+          "detection_rate": 0.7597710007706705
+        },
+        "novel_attacks": {
+          "records": 3750,
+          "detection_rate": 0.33386666666666664
+        }
+      }
+    },
+    "decision_tree": {
+      "fit_seconds": 2.44,
+      "validation": {
+        "accuracy": 0.9981345505060528,
+        "macro_f1": 0.9981256106695826,
+        "detection_rate": 0.99812382739212,
+        "false_alarm_rate": 0.001856114039646596,
+        "per_class": {
+          "attack": {
+            "precision": 0.9978685309915594,
+            "recall": 0.99812382739212,
+            "f1-score": 0.9979961628650608,
+            "support": 11726.0
+          },
+          "normal": {
+            "precision": 0.9983662557552354,
+            "recall": 0.9981438859603534,
+            "f1-score": 0.9982550584741043,
+            "support": 13469.0
+          },
+          "accuracy": 0.9981345505060528,
+          "macro avg": {
+            "precision": 0.9981173933733973,
+            "recall": 0.9981338566762368,
+            "f1-score": 0.9981256106695826,
+            "support": 25195.0
+          },
+          "weighted avg": {
+            "precision": 0.9981346097707597,
+            "recall": 0.9981345505060528,
+            "f1-score": 0.998134565919564,
+            "support": 25195.0
+          }
+        },
+        "confusion_matrix": {
+          "classes": [
+            "attack",
+            "normal"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              11704,
+              22
+            ],
+            [
+              25,
+              13444
+            ]
+          ]
+        }
+      },
+      "test": {
+        "accuracy": 0.8152058197303051,
+        "macro_f1": 0.8151341128599852,
+        "detection_rate": 0.6987454219590119,
+        "false_alarm_rate": 0.030892801977139325,
+        "per_class": {
+          "attack": {
+            "precision": 0.9676270637746843,
+            "recall": 0.6987454219590119,
+            "f1-score": 0.8114932126696832,
+            "support": 12833.0
+          },
+          "normal": {
+            "precision": 0.7088197635007908,
+            "recall": 0.9691071980228607,
+            "f1-score": 0.8187750130502871,
+            "support": 9711.0
+          },
+          "accuracy": 0.8152058197303051,
+          "macro avg": {
+            "precision": 0.8382234136377376,
+            "recall": 0.8339263099909363,
+            "f1-score": 0.8151341128599852,
+            "support": 22544.0
+          },
+          "weighted avg": {
+            "precision": 0.8561438446050702,
+            "recall": 0.8152058197303051,
+            "f1-score": 0.8146299037403026,
+            "support": 22544.0
+          }
+        },
+        "confusion_matrix": {
+          "classes": [
+            "attack",
+            "normal"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              8967,
+              3866
+            ],
+            [
+              300,
+              9411
+            ]
+          ]
+        },
+        "known_attacks": {
+          "records": 9083,
+          "detection_rate": 0.7809093911703182
+        },
+        "novel_attacks": {
+          "records": 3750,
+          "detection_rate": 0.4997333333333333
+        }
+      }
+    },
+    "random_forest": {
+      "fit_seconds": 5.92,
+      "validation": {
+        "accuracy": 0.998809287557055,
+        "macro_f1": 0.9988034952773704,
+        "detection_rate": 0.998294388538291,
+        "false_alarm_rate": 0.0007424456158586384,
+        "per_class": {
+          "attack": {
+            "precision": 0.999146466370775,
+            "recall": 0.998294388538291,
+            "f1-score": 0.9987202457128231,
+            "support": 11726.0
+          },
+          "normal": {
+            "precision": 0.9985162104013651,
+            "recall": 0.9992575543841413,
+            "f1-score": 0.9988867448419178,
+            "support": 13469.0
+          },
+          "accuracy": 0.998809287557055,
+          "macro avg": {
+            "precision": 0.9988313383860701,
+            "recall": 0.9987759714612161,
+            "f1-score": 0.9988034952773704,
+            "support": 25195.0
+          },
+          "weighted avg": {
+            "precision": 0.9988095377082633,
+            "recall": 0.998809287557055,
+            "f1-score": 0.9988092545149575,
+            "support": 25195.0
+          }
+        },
+        "confusion_matrix": {
+          "classes": [
+            "attack",
+            "normal"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              11706,
+              20
+            ],
+            [
+              10,
+              13459
+            ]
+          ]
+        }
+      },
+      "test": {
+        "accuracy": 0.7689850958126331,
+        "macro_f1": 0.7678707242421654,
+        "detection_rate": 0.6145873918803085,
+        "false_alarm_rate": 0.026979713726701677,
+        "per_class": {
+          "attack": {
+            "precision": 0.9678488158056203,
+            "recall": 0.6145873918803085,
+            "f1-score": 0.751787246211038,
+            "support": 12833.0
+          },
+          "normal": {
+            "precision": 0.6564084751649878,
+            "recall": 0.9730202862732983,
+            "f1-score": 0.7839542022732929,
+            "support": 9711.0
+          },
+          "accuracy": 0.7689850958126331,
+          "macro avg": {
+            "precision": 0.8121286454853041,
+            "recall": 0.7938038390768034,
+            "f1-score": 0.7678707242421654,
+            "support": 22544.0
+          },
+          "weighted avg": {
+            "precision": 0.8336935129329631,
+            "recall": 0.7689850958126331,
+            "f1-score": 0.7656434079534332,
+            "support": 22544.0
+          }
+        },
+        "confusion_matrix": {
+          "classes": [
+            "attack",
+            "normal"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              7887,
+              4946
+            ],
+            [
+              262,
+              9449
+            ]
+          ]
+        },
+        "known_attacks": {
+          "records": 9083,
+          "detection_rate": 0.7678079929538699
+        },
+        "novel_attacks": {
+          "records": 3750,
+          "detection_rate": 0.24346666666666666
+        }
+      }
+    },
+    "gradient_boosting": {
+      "fit_seconds": 2.24,
+      "validation": {
+        "accuracy": 0.9990077396308792,
+        "macro_f1": 0.9990029624050669,
+        "detection_rate": 0.9988913525498891,
+        "false_alarm_rate": 0.000890934739030366,
+        "per_class": {
+          "attack": {
+            "precision": 0.9989765458422175,
+            "recall": 0.9988913525498891,
+            "f1-score": 0.9989339473796427,
+            "support": 11726.0
+          },
+          "normal": {
+            "precision": 0.9990348923533778,
+            "recall": 0.9991090652609697,
+            "f1-score": 0.9990719774304911,
+            "support": 13469.0
+          },
+          "accuracy": 0.9990077396308792,
+          "macro avg": {
+            "precision": 0.9990057190977977,
+            "recall": 0.9990002089054294,
+            "f1-score": 0.9990029624050669,
+            "support": 25195.0
+          },
+          "weighted avg": {
+            "precision": 0.9990077373150819,
+            "recall": 0.9990077396308792,
+            "f1-score": 0.9990077368916441,
+            "support": 25195.0
+          }
+        },
+        "confusion_matrix": {
+          "classes": [
+            "attack",
+            "normal"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              11713,
+              13
+            ],
+            [
+              12,
+              13457
+            ]
+          ]
+        }
+      },
+      "test": {
+        "accuracy": 0.8095723917672107,
+        "macro_f1": 0.8094351483259918,
+        "detection_rate": 0.6875243512818515,
+        "false_alarm_rate": 0.02914220986510143,
+        "per_class": {
+          "attack": {
+            "precision": 0.9689215901603339,
+            "recall": 0.6875243512818515,
+            "f1-score": 0.8043210720634486,
+            "support": 12833.0
+          },
+          "normal": {
+            "precision": 0.7015924988837625,
+            "recall": 0.9708577901348986,
+            "f1-score": 0.8145492245885352,
+            "support": 9711.0
+          },
+          "accuracy": 0.8095723917672107,
+          "macro avg": {
+            "precision": 0.8352570445220482,
+            "recall": 0.829191070708375,
+            "f1-score": 0.8094351483259918,
+            "support": 22544.0
+          },
+          "weighted avg": {
+            "precision": 0.8537675444991032,
+            "recall": 0.8095723917672107,
+            "f1-score": 0.8087269267995697,
+            "support": 22544.0
+          }
+        },
+        "confusion_matrix": {
+          "classes": [
+            "attack",
+            "normal"
+          ],
+          "rows_actual_columns_predicted": [
+            [
+              8823,
+              4010
+            ],
+            [
+              283,
+              9428
+            ]
+          ]
+        },
+        "known_attacks": {
+          "records": 9083,
+          "detection_rate": 0.7867444676868875
+        },
+        "novel_attacks": {
+          "records": 3750,
+          "detection_rate": 0.4472
+        }
+      }
+    }
+  }
+}
