@@ -21,7 +21,7 @@ Needs Python 3.11 or newer. On Windows PowerShell:
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
+pip install -e ".[dashboard,dev]"
 ```
 
 On macOS or Linux, activate with `source .venv/bin/activate` instead.
@@ -34,6 +34,7 @@ ids train                             # binary task, all algorithms
 ids train --task family               # attack families
 ids train-hybrid                      # hybrid detector, about a minute
 ids predict data/KDDTest+.txt --output predictions.csv
+ids dashboard                         # open the dashboard in your browser
 ```
 
 `ids predict` uses the hybrid detector unless you pass another model, such as
@@ -43,6 +44,21 @@ and whether the classifier or the anomaly model raised the alert.
 Training writes the selected model to `models/` and a comparison table to
 `reports/`. `ids predict` reads headerless CSV files in NSL-KDD column order,
 with or without the label columns. It does not capture live traffic.
+
+## Dashboard
+
+`ids dashboard` opens at http://localhost:8501. It needs a trained hybrid
+detector (`ids train-hybrid`).
+
+- **Traffic**: score the NSL-KDD test file or upload your own, filter by
+  protocol and service, and change the false alarm budget to see the effect on
+  alerts. Select an alert to see how that connection differs from normal
+  traffic. Alerts can be downloaded as CSV.
+- **Model results**: how the hybrid compares with the single algorithms, and
+  which attacks it still misses.
+
+It analyses saved files, not live traffic. It has no login, so it only accepts
+connections from your own computer.
 
 ## How models are compared
 

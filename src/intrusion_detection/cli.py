@@ -1,8 +1,11 @@
-"""Command line entry point: ids download | train | train-hybrid | predict."""
+"""Command line entry point: ids download | train | train-hybrid | predict | dashboard."""
 
 from __future__ import annotations
 
 import argparse
+import importlib.util
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -39,11 +42,45 @@ def build_parser() -> argparse.ArgumentParser:
     classify.add_argument("input", type=Path)
     classify.add_argument("--model", type=Path, default=Path("models/hybrid.joblib"))
     classify.add_argument("--output", type=Path, help="write every prediction to this CSV")
+
+    board = commands.add_parser("dashboard", help="explore alerts and results in a browser")
+    board.add_argument("--port", type=int, default=8501)
+    board.add_argument("--no-browser", action="store_true", help="do not open a browser window")
+    board.add_argument("--data-dir", type=Path, default=Path("data"))
+    board.add_argument("--models-dir", type=Path, default=Path("models"))
+    board.add_argument("--reports-dir", type=Path, default=Path("reports"))
     return parser
+
+
+def run_dashboard(args: argparse.Namespace) -> int:
+    if importlib.util.find_spec("streamlit") is None:
+        print('error: the dashboard needs Streamlit. Run: pip install -e ".[dashboard]"',
+              file=sys.stderr)
+        return 1
+    folders = {
+        "IDS_DATA_DIR": args.data_dir, "IDS_MODELS_DIR": args.models_dir,
+        "IDS_REPORTS_DIR": args.reports_dir,
+    }
+    command = [
+        sys.executable, "-m", "streamlit", "run", str(Path(__file__).with_name("dashboard.py")),
+        # Only this computer can open it: there is no login.
+        "--server.address", "localhost", "--server.port", str(args.port),
+        "--server.headless", str(args.no_browser).lower(),
+        "--server.maxUploadSize", "100", "--client.toolbarMode", "minimal",
+        "--browser.gatherUsageStats", "false",
+        "--theme.light.primaryColor", "#257de0", "--theme.dark.primaryColor", "#338ced",
+    ]
+    env = os.environ | {name: str(folder.resolve()) for name, folder in folders.items()}
+    try:
+        return subprocess.run(command, env=env).returncode
+    except KeyboardInterrupt:
+        return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "dashboard":
+        return run_dashboard(args)
     try:
         if args.command == "download":
             data.download(args.data_dir)

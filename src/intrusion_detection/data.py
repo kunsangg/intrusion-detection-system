@@ -86,15 +86,16 @@ def download(data_dir: Path) -> None:
         print(f"{name}: saved ({len(content) / 1e6:.1f} MB)")
 
 
-def load(path: Path) -> pd.DataFrame:
-    """Read an NSL-KDD file (no header row).
+def load(path) -> pd.DataFrame:
+    """Read an NSL-KDD file (no header row) from a path or an open file.
 
     Accepts 41 columns (features only), 42 (plus label) or 43 (plus difficulty).
     """
+    name = Path(getattr(path, "name", path)).name
     frame = pd.read_csv(path, header=None)
     if not len(FEATURES) <= frame.shape[1] <= len(COLUMNS):
         raise ValueError(
-            f"{path}: expected {len(FEATURES)} to {len(COLUMNS)} columns, "
+            f"{name}: expected {len(FEATURES)} to {len(COLUMNS)} columns, "
             f"found {frame.shape[1]}"
         )
     frame.columns = COLUMNS[: frame.shape[1]]
@@ -102,7 +103,7 @@ def load(path: Path) -> pd.DataFrame:
     numbers = frame[NUMERIC].apply(pd.to_numeric, errors="coerce")
     bad = numbers.columns[numbers.isna().any()].tolist()
     if bad:
-        raise ValueError(f"{path}: missing or non-numeric values in {', '.join(bad)}")
+        raise ValueError(f"{name}: missing or non-numeric values in {', '.join(bad)}")
     frame[NUMERIC] = numbers.astype(float)
     return frame
 

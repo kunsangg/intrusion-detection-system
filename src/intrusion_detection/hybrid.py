@@ -101,12 +101,32 @@ class HybridDetector:
 
     def explain(self, traffic: pd.DataFrame) -> pd.DataFrame:
         """Predictions, how suspicious each record is, and what raised the alert."""
-        rarity = self.rarity(traffic)
-        flagged = rarity.min(axis=1) <= self.threshold()
+        return self.explain_rarity(self.rarity(traffic))
+
+    def explain_rarity(self, rarity: pd.DataFrame, budget: float | None = None) -> pd.DataFrame:
+        """Like explain, for scores already computed, so budgets are cheap to compare."""
+        flagged = rarity.min(axis=1) <= self.threshold(budget)
         return pd.DataFrame({
             "prediction": np.where(flagged, "attack", "normal"),
             "suspicion": (1 - rarity.min(axis=1)).round(4),
             "detected_by": rarity.idxmin(axis=1).where(flagged, ""),
+        })
+
+    def unusual_features(self, record: pd.DataFrame, count: int = 6) -> pd.DataFrame:
+        """The numeric features of one record that are furthest from normal traffic."""
+        steps = self.anomaly_[0].named_transformers_
+        logs, plain = steps["heavy_tailed"][-1], steps["numeric"]
+        names = [*models.HEAVY_TAILED, *plain.feature_names_in_]
+        values = record.iloc[0][names].to_numpy(dtype=float)
+        split = len(models.HEAVY_TAILED)
+        scaled = np.concatenate([np.log1p(values[:split]), values[split:]])
+        mean = np.concatenate([logs.mean_, plain.mean_])
+        deviations = (scaled - mean) / np.concatenate([logs.scale_, plain.scale_])
+        typical = np.concatenate([np.expm1(logs.mean_), plain.mean_])
+        order = np.argsort(-np.abs(deviations), kind="stable")[:count]
+        return pd.DataFrame({
+            "feature": np.array(names)[order], "value": values[order],
+            "normal_average": typical[order], "deviations": deviations[order],
         })
 
 
