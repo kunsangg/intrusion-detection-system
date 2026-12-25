@@ -11,6 +11,9 @@ Two tasks are supported:
 Algorithms: logistic regression, naive Bayes, k-nearest neighbours, decision
 tree, random forest and gradient boosting.
 
+A **hybrid detector** then combines a random forest with a model of normal
+traffic, so it can also flag attacks unlike any it was trained on.
+
 ## Setup
 
 Needs Python 3.11 or newer. On Windows PowerShell:
@@ -29,8 +32,13 @@ On macOS or Linux, activate with `source .venv/bin/activate` instead.
 ids download                          # fetch NSL-KDD into data/ (22.5 MB)
 ids train                             # binary task, all algorithms
 ids train --task family               # attack families
+ids train-hybrid                      # hybrid detector, about a minute
 ids predict data/KDDTest+.txt --output predictions.csv
 ```
+
+`ids predict` uses the hybrid detector unless you pass another model, such as
+`--model models/binary.joblib`. For each record it reports how suspicious it is
+and whether the classifier or the anomaly model raised the alert.
 
 Training writes the selected model to `models/` and a comparison table to
 `reports/`. `ids predict` reads headerless CSV files in NSL-KDD column order,
@@ -56,6 +64,36 @@ Expect test scores to be clearly lower than validation scores. The test file
 deliberately contains attack types that are missing from the training file.
 
 ## Results
+
+### Hybrid detector
+
+Scores on the 22,544-record test file, against the best single algorithm:
+
+| Model | Accuracy | Macro F1 | Attacks detected | New attack types | False alarms |
+|---|---|---|---|---|---|
+| Gradient boosting | 81.0% | 0.809 | 68.8% | 44.7% | 2.9% |
+| **Hybrid** | **88.9%** | **0.887** | **88.3%** | **85.9%** | 10.3% |
+
+- **It catches far more, with more false alarms.** About 1 in 10 normal test
+  records is flagged, up from 1 in 34.
+- **The false alarm budget did not hold on the test file.** The detector is set
+  to flag 2% of normal traffic, and does so on held-out training data. Normal
+  traffic in the test file looks different, so the real rate was 10.3%. Expect
+  to recalibrate on your own traffic.
+- **Some attacks still get through.** R2L detection rose from 10.5% to 57.9%,
+  and password guessing from 0% to 28.4%. It misses nearly all `snmpgetattack`
+  and `mailbomb` records.
+
+How it was chosen: attack types were hidden from training in turn, and methods
+were compared on how many hidden types they still caught. That used the training
+file only. The design and the 2% budget were fixed before scoring on the test
+file. The idea of targeting login-style attacks did come from the earlier test
+results, so the test file is not completely untouched.
+
+`--false-alarm-budget` changes the trade-off. See the
+[full results](reports/hybrid.md) for 1%, 2% and 5%.
+
+### Comparison of single algorithms
 
 Gradient boosting had the best validation score on both tasks. Scores on the
 22,544-record test file:

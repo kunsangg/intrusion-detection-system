@@ -8,6 +8,7 @@ import joblib
 import pandas as pd
 
 from . import data
+from .hybrid import HybridDetector
 
 
 def predict(model_path: Path, input_path: Path) -> pd.DataFrame:
@@ -15,10 +16,11 @@ def predict(model_path: Path, input_path: Path) -> pd.DataFrame:
     saved = joblib.load(model_path)
     pipeline = saved["pipeline"]
     traffic = data.load(input_path)[data.FEATURES]
+    described = traffic[["protocol_type", "service"]]
+    if isinstance(pipeline, HybridDetector):
+        return described.join(pipeline.explain(traffic))
     normal = list(pipeline.classes_).index("normal")
-    return pd.DataFrame({
-        "protocol_type": traffic["protocol_type"],
-        "service": traffic["service"],
-        "prediction": pipeline.predict(traffic),
-        "attack_probability": (1 - pipeline.predict_proba(traffic)[:, normal]).round(4),
-    })
+    return described.assign(
+        prediction=pipeline.predict(traffic),
+        attack_probability=(1 - pipeline.predict_proba(traffic)[:, normal]).round(4),
+    )

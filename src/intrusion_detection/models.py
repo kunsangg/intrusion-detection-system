@@ -36,17 +36,20 @@ ALGORITHMS = {
 }
 
 
-def build(algorithm: str) -> Pipeline:
-    """Return an untrained pipeline: raw NSL-KDD features in, classes out."""
-    if algorithm not in ALGORITHMS:
-        raise ValueError(f"unknown algorithm {algorithm!r}")
+def build_preprocessor() -> ColumnTransformer:
     log_scale = make_pipeline(
         FunctionTransformer(np.log1p, feature_names_out="one-to-one"), StandardScaler()
     )
-    preprocess = ColumnTransformer([
+    return ColumnTransformer([
         ("heavy_tailed", log_scale, HEAVY_TAILED),
         ("numeric", StandardScaler(), [c for c in NUMERIC if c not in HEAVY_TAILED]),
         # Live traffic can contain services never seen in training.
         ("categorical", OneHotEncoder(handle_unknown="ignore", sparse_output=False), CATEGORICAL),
     ])
-    return Pipeline([("preprocess", preprocess), ("classifier", ALGORITHMS[algorithm]())])
+
+
+def build(algorithm: str) -> Pipeline:
+    """Return an untrained pipeline: raw NSL-KDD features in, classes out."""
+    if algorithm not in ALGORITHMS:
+        raise ValueError(f"unknown algorithm {algorithm!r}")
+    return Pipeline([("preprocess", build_preprocessor()), ("classifier", ALGORITHMS[algorithm]())])

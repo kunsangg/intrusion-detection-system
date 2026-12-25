@@ -1,4 +1,4 @@
-"""Command line entry point: ids download | train | predict."""
+"""Command line entry point: ids download | train | train-hybrid | predict."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import data, models, predict, train
+from . import data, hybrid, models, predict, train
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -26,9 +26,18 @@ def build_parser() -> argparse.ArgumentParser:
     fit.add_argument("--models-dir", type=Path, default=Path("models"))
     fit.add_argument("--reports-dir", type=Path, default=Path("reports"))
 
+    combined = commands.add_parser(
+        "train-hybrid", help="train the hybrid detector, which is better at new attacks"
+    )
+    combined.add_argument("--false-alarm-budget", type=float, default=hybrid.DEFAULT_BUDGET,
+                          help="share of normal traffic it may flag (default: %(default)s)")
+    combined.add_argument("--data-dir", type=Path, default=Path("data"))
+    combined.add_argument("--models-dir", type=Path, default=Path("models"))
+    combined.add_argument("--reports-dir", type=Path, default=Path("reports"))
+
     classify = commands.add_parser("predict", help="classify traffic in an NSL-KDD format file")
     classify.add_argument("input", type=Path)
-    classify.add_argument("--model", type=Path, default=Path("models/binary.joblib"))
+    classify.add_argument("--model", type=Path, default=Path("models/hybrid.joblib"))
     classify.add_argument("--output", type=Path, help="write every prediction to this CSV")
     return parser
 
@@ -45,6 +54,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"\nSelected: {report['selected']}")
             print(f"Model:    {args.models_dir / (args.task + '.joblib')}")
             print(f"Report:   {args.reports_dir / (args.task + '.md')}")
+        elif args.command == "train-hybrid":
+            hybrid.run(args.data_dir, args.models_dir, args.reports_dir, args.false_alarm_budget)
+            print((args.reports_dir / "hybrid.md").read_text(encoding="utf-8"))
+            print(f"Model: {args.models_dir / 'hybrid.joblib'}")
         else:
             result = predict.predict(args.model, args.input)
             print(result["prediction"].value_counts().to_string())
@@ -52,7 +65,11 @@ def main(argv: list[str] | None = None) -> int:
                 result.to_csv(args.output, index=False)
                 print(f"\nSaved to {args.output}")
     except FileNotFoundError as error:
-        hint = {"train": " Run `ids download` first.", "predict": " Check the path, or run `ids train` first."}
+        hint = {
+            "train": " Run `ids download` first.",
+            "train-hybrid": " Run `ids download` first.",
+            "predict": " Check the path, or run `ids train-hybrid` first.",
+        }
         print(f"error: file not found: {error.filename}.{hint.get(args.command, '')}", file=sys.stderr)
         return 1
     except (OSError, ValueError) as error:

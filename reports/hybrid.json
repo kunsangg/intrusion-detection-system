@@ -1,0 +1,403 @@
+{
+  "budget": 0.02,
+  "hidden_attack_validation": {
+    "gradient_boosting (previous)": {
+      "hidden_types_detected": 0.41450173843426996,
+      "false_alarm_rate": 0.0005202767700677512,
+      "per_type": {
+        "land": 0.0,
+        "loadmodule": 0.6666666666666666,
+        "multihop": 0.5714285714285714,
+        "neptune": 0.9594069976221672,
+        "warezclient": 0.0,
+        "guess_passwd": 0.0,
+        "perl": 0.0,
+        "phf": 0.0,
+        "satan": 0.8139278832920451,
+        "smurf": 0.0003779289493575208,
+        "back": 0.0,
+        "ipsweep": 0.9502639622117255,
+        "spy": 0.0,
+        "warezmaster": 0.25,
+        "buffer_overflow": 0.2,
+        "imap": 0.7272727272727273,
+        "portsweep": 0.9583759808938929,
+        "teardrop": 0.8766816143497758,
+        "ftp_write": 0.125,
+        "nmap": 0.8345612860013396,
+        "pod": 0.9850746268656716,
+        "rootkit": 0.2
+      }
+    },
+    "random_forest, calibrated": {
+      "hidden_types_detected": 0.8136581630895023,
+      "false_alarm_rate": 0.01966033964333893,
+      "per_type": {
+        "land": 1.0,
+        "loadmodule": 0.8888888888888888,
+        "multihop": 1.0,
+        "neptune": 0.9994419372058039,
+        "warezclient": 0.09101123595505618,
+        "guess_passwd": 1.0,
+        "perl": 1.0,
+        "phf": 0.25,
+        "satan": 0.9884393063583815,
+        "smurf": 1.0,
+        "back": 0.09623430962343096,
+        "ipsweep": 1.0,
+        "spy": 0.0,
+        "warezmaster": 1.0,
+        "buffer_overflow": 1.0,
+        "imap": 1.0,
+        "portsweep": 0.9996588195155237,
+        "teardrop": 1.0,
+        "ftp_write": 1.0,
+        "nmap": 0.8868050904219692,
+        "pod": 1.0,
+        "rootkit": 0.7
+      }
+    },
+    "hybrid": {
+      "hidden_types_detected": 0.8707785321409801,
+      "false_alarm_rate": 0.01903717342519662,
+      "per_type": {
+        "land": 0.9444444444444444,
+        "loadmodule": 0.8888888888888888,
+        "multihop": 1.0,
+        "neptune": 0.9985441840151404,
+        "warezclient": 0.3348314606741573,
+        "guess_passwd": 1.0,
+        "perl": 1.0,
+        "phf": 1.0,
+        "satan": 0.9865125240847784,
+        "smurf": 1.0,
+        "back": 0.04184100418410042,
+        "ipsweep": 1.0,
+        "spy": 0.5,
+        "warezmaster": 1.0,
+        "buffer_overflow": 1.0,
+        "imap": 0.9090909090909091,
+        "portsweep": 0.9996588195155237,
+        "teardrop": 1.0,
+        "ftp_write": 1.0,
+        "nmap": 0.8533154722036169,
+        "pod": 1.0,
+        "rootkit": 0.7
+      }
+    }
+  },
+  "test": {
+    "0.01": {
+      "accuracy": 0.8780606813342796,
+      "macro_f1": 0.8771481128170673,
+      "detection_rate": 0.8469570638198395,
+      "false_alarm_rate": 0.08083616517351457,
+      "per_class": {
+        "attack": {
+          "precision": 0.9326411532521023,
+          "recall": 0.8469570638198395,
+          "f1-score": 0.8877363498999469,
+          "support": 12833.0
+        },
+        "normal": {
+          "precision": 0.8196510560146923,
+          "recall": 0.9191638348264854,
+          "f1-score": 0.8665598757341877,
+          "support": 9711.0
+        },
+        "accuracy": 0.8780606813342796,
+        "macro avg": {
+          "precision": 0.8761461046333974,
+          "recall": 0.8830604493231624,
+          "f1-score": 0.8771481128170673,
+          "support": 22544.0
+        },
+        "weighted avg": {
+          "precision": 0.8839698068063744,
+          "recall": 0.8780606813342796,
+          "f1-score": 0.878614422086618,
+          "support": 22544.0
+        }
+      },
+      "confusion_matrix": {
+        "classes": [
+          "attack",
+          "normal"
+        ],
+        "rows_actual_columns_predicted": [
+          [
+            10869,
+            1964
+          ],
+          [
+            785,
+            8926
+          ]
+        ]
+      },
+      "known_attacks": {
+        "records": 9083,
+        "detection_rate": 0.8655730485522405
+      },
+      "novel_attacks": {
+        "records": 3750,
+        "detection_rate": 0.8018666666666666
+      },
+      "flagged_by_family": {
+        "dos": 0.956970509383378,
+        "normal": 0.08083616517351457,
+        "probe": 0.9987608426270136,
+        "r2l": 0.4388214904679376,
+        "u2r": 0.6865671641791045
+      },
+      "flagged_by_label": {
+        "apache2": 0.9701492537313433,
+        "back": 1.0,
+        "buffer_overflow": 0.9,
+        "ftp_write": 0.6666666666666666,
+        "guess_passwd": 0.11129163281884646,
+        "httptunnel": 0.8571428571428571,
+        "imap": 1.0,
+        "ipsweep": 1.0,
+        "land": 1.0,
+        "loadmodule": 1.0,
+        "mailbomb": 0.0,
+        "mscan": 0.9969879518072289,
+        "multihop": 0.6666666666666666,
+        "named": 0.5882352941176471,
+        "neptune": 1.0,
+        "nmap": 1.0,
+        "normal": 0.08083616517351457,
+        "perl": 1.0,
+        "phf": 0.5,
+        "pod": 0.975609756097561,
+        "portsweep": 1.0,
+        "processtable": 0.9956204379562044,
+        "ps": 0.7333333333333333,
+        "rootkit": 0.23076923076923078,
+        "saint": 1.0,
+        "satan": 1.0,
+        "sendmail": 0.21428571428571427,
+        "smurf": 1.0,
+        "snmpgetattack": 0.011235955056179775,
+        "snmpguess": 0.42900302114803623,
+        "sqlattack": 1.0,
+        "teardrop": 1.0,
+        "udpstorm": 1.0,
+        "warezmaster": 0.8877118644067796,
+        "worm": 0.0,
+        "xlock": 0.1111111111111111,
+        "xsnoop": 0.75,
+        "xterm": 0.6153846153846154
+      }
+    },
+    "0.02": {
+      "accuracy": 0.8888396025550035,
+      "macro_f1": 0.8873200207271954,
+      "detection_rate": 0.8827242266032884,
+      "false_alarm_rate": 0.10307898259705489,
+      "per_class": {
+        "attack": {
+          "precision": 0.9188093113796739,
+          "recall": 0.8827242266032884,
+          "f1-score": 0.900405373181782,
+          "support": 12833.0
+        },
+        "normal": {
+          "precision": 0.8526676456191875,
+          "recall": 0.8969210174029452,
+          "f1-score": 0.8742346682726087,
+          "support": 9711.0
+        },
+        "accuracy": 0.8888396025550035,
+        "macro avg": {
+          "precision": 0.8857384784994307,
+          "recall": 0.8898226220031168,
+          "f1-score": 0.8873200207271954,
+          "support": 22544.0
+        },
+        "weighted avg": {
+          "precision": 0.8903182842238859,
+          "recall": 0.8888396025550035,
+          "f1-score": 0.8891321423721217,
+          "support": 22544.0
+        }
+      },
+      "confusion_matrix": {
+        "classes": [
+          "attack",
+          "normal"
+        ],
+        "rows_actual_columns_predicted": [
+          [
+            11328,
+            1505
+          ],
+          [
+            1001,
+            8710
+          ]
+        ]
+      },
+      "known_attacks": {
+        "records": 9083,
+        "detection_rate": 0.8924364196851261
+      },
+      "novel_attacks": {
+        "records": 3750,
+        "detection_rate": 0.8592
+      },
+      "flagged_by_family": {
+        "dos": 0.9627345844504022,
+        "normal": 0.10307898259705489,
+        "probe": 1.0,
+        "r2l": 0.5792027729636049,
+        "u2r": 0.8059701492537313
+      },
+      "flagged_by_label": {
+        "apache2": 0.9972862957937585,
+        "back": 1.0,
+        "buffer_overflow": 0.95,
+        "ftp_write": 1.0,
+        "guess_passwd": 0.2843216896831844,
+        "httptunnel": 0.9323308270676691,
+        "imap": 1.0,
+        "ipsweep": 1.0,
+        "land": 1.0,
+        "loadmodule": 1.0,
+        "mailbomb": 0.06484641638225255,
+        "mscan": 1.0,
+        "multihop": 0.7777777777777778,
+        "named": 0.7647058823529411,
+        "neptune": 1.0,
+        "nmap": 1.0,
+        "normal": 0.10307898259705489,
+        "perl": 1.0,
+        "phf": 0.5,
+        "pod": 1.0,
+        "portsweep": 1.0,
+        "processtable": 1.0,
+        "ps": 0.8,
+        "rootkit": 0.46153846153846156,
+        "saint": 1.0,
+        "satan": 1.0,
+        "sendmail": 0.5,
+        "smurf": 1.0,
+        "snmpgetattack": 0.011235955056179775,
+        "snmpguess": 0.8700906344410876,
+        "sqlattack": 1.0,
+        "teardrop": 1.0,
+        "udpstorm": 1.0,
+        "warezmaster": 0.9120762711864406,
+        "worm": 0.0,
+        "xlock": 0.4444444444444444,
+        "xsnoop": 0.75,
+        "xterm": 0.8461538461538461
+      }
+    },
+    "0.05": {
+      "accuracy": 0.910929737402413,
+      "macro_f1": 0.9088240541495669,
+      "detection_rate": 0.9336086651601341,
+      "false_alarm_rate": 0.11904026361857688,
+      "per_class": {
+        "attack": {
+          "precision": 0.9120042627692776,
+          "recall": 0.9336086651601341,
+          "f1-score": 0.9226800154023874,
+          "support": 12833.0
+        },
+        "normal": {
+          "precision": 0.9094291485064314,
+          "recall": 0.8809597363814231,
+          "f1-score": 0.8949680928967465,
+          "support": 9711.0
+        },
+        "accuracy": 0.910929737402413,
+        "macro avg": {
+          "precision": 0.9107167056378545,
+          "recall": 0.9072842007707786,
+          "f1-score": 0.9088240541495669,
+          "support": 22544.0
+        },
+        "weighted avg": {
+          "precision": 0.9108950126536594,
+          "recall": 0.910929737402413,
+          "f1-score": 0.9107428933542913,
+          "support": 22544.0
+        }
+      },
+      "confusion_matrix": {
+        "classes": [
+          "attack",
+          "normal"
+        ],
+        "rows_actual_columns_predicted": [
+          [
+            11981,
+            852
+          ],
+          [
+            1156,
+            8555
+          ]
+        ]
+      },
+      "known_attacks": {
+        "records": 9083,
+        "detection_rate": 0.9505669932841572
+      },
+      "novel_attacks": {
+        "records": 3750,
+        "detection_rate": 0.8925333333333333
+      },
+      "flagged_by_family": {
+        "dos": 0.9714477211796246,
+        "normal": 0.11904026361857688,
+        "probe": 1.0,
+        "r2l": 0.7816291161178509,
+        "u2r": 0.8656716417910447
+      },
+      "flagged_by_label": {
+        "apache2": 0.9972862957937585,
+        "back": 1.0,
+        "buffer_overflow": 1.0,
+        "ftp_write": 1.0,
+        "guess_passwd": 0.669374492282697,
+        "httptunnel": 0.9774436090225563,
+        "imap": 1.0,
+        "ipsweep": 1.0,
+        "land": 1.0,
+        "loadmodule": 1.0,
+        "mailbomb": 0.28668941979522183,
+        "mscan": 1.0,
+        "multihop": 0.9444444444444444,
+        "named": 0.9411764705882353,
+        "neptune": 1.0,
+        "nmap": 1.0,
+        "normal": 0.11904026361857688,
+        "perl": 1.0,
+        "phf": 0.5,
+        "pod": 1.0,
+        "portsweep": 1.0,
+        "processtable": 1.0,
+        "ps": 0.8666666666666667,
+        "rootkit": 0.6153846153846154,
+        "saint": 1.0,
+        "satan": 1.0,
+        "sendmail": 0.6428571428571429,
+        "smurf": 1.0,
+        "snmpgetattack": 0.011235955056179775,
+        "snmpguess": 1.0,
+        "sqlattack": 1.0,
+        "teardrop": 1.0,
+        "udpstorm": 1.0,
+        "warezmaster": 0.9629237288135594,
+        "worm": 0.0,
+        "xlock": 0.8888888888888888,
+        "xsnoop": 1.0,
+        "xterm": 0.8461538461538461
+      }
+    }
+  }
+}
