@@ -31,6 +31,7 @@ METHOD_NAMES = {
 # Both are readable on the light and the dark theme.
 BAR_COLOR = "#257de0"
 VALUE_COLOR = "#787878"
+CHART_WIDTH = 380
 DETECTOR_COLORS = ["#257de0", "#f47230"]
 FEATURE_NAMES = {
     "duration": "Duration (seconds)", "src_bytes": "Bytes sent", "dst_bytes": "Bytes received",
@@ -193,21 +194,22 @@ def show_summary(result: pd.DataFrame, alerts: pd.DataFrame, labelled: bool) -> 
             "Attacks caught", f"{flagged[attack].mean():.1%}" if attack.any() else "No attacks"
         )
         columns[3].metric(
-            "Normal traffic flagged",
+            "False alarms",
             f"{flagged[~attack].mean():.1%}" if (~attack).any() else "No normal traffic",
         )
     if alerts.empty:
         return
 
-    left, right = st.columns(2, gap="large")
-    with left:
+    # Side by side when there is room, stacked when there is not.
+    charts = st.container(horizontal=True, gap="medium")
+    with charts.container(width=CHART_WIDTH):
         st.subheader("Alerts by service")
         counts = alerts["service"].value_counts()
         frame = counts.head(8).rename_axis("Service").reset_index(name="Alerts")
         bar_chart(frame, "Service", "Alerts")
         if len(counts) > 8:
             st.caption(f"Top 8 of {len(counts)} services with alerts.")
-    with right:
+    with charts.container(width=CHART_WIDTH):
         attacks = result[result["label"] != "normal"] if labelled else result.head(0)
         if len(attacks):
             st.subheader("Attacks caught by type")
@@ -219,7 +221,7 @@ def show_summary(result: pd.DataFrame, alerts: pd.DataFrame, labelled: bool) -> 
                 "Attack type": [FAMILY_NAMES[f] for f in present],
                 "Caught": [caught[f] for f in present],
             }), "Attack type", "Caught", percent=True)
-            st.caption("Uses the labels in this file. Live traffic would not have them.")
+            st.caption("Uses the labels in this file. Real traffic would not have them.")
         else:
             st.subheader("What raised the alerts")
             counts = alerts["detected_by"].map(DETECTED_BY).value_counts()
@@ -310,7 +312,7 @@ def show_results() -> None:
         "Accuracy": lambda r: r["accuracy"],
         "Attacks caught": lambda r: r["detection_rate"],
         "New attack types caught": lambda r: r["novel_attacks"]["detection_rate"],
-        "Normal traffic flagged": lambda r: r["false_alarm_rate"],
+        "False alarms": lambda r: r["false_alarm_rate"],
     }
     percent = st.column_config.NumberColumn(format="%.1f%%")
     st.dataframe(
@@ -346,12 +348,12 @@ def show_adaptation(report: dict) -> None:
     st.subheader("Adapting to a new network")
     rows = pd.DataFrame([
         {"Detector": name.capitalize(), "Budget": level,
-         "Normal traffic flagged": row["mean"][f"false_alarms@{level}"],
+         "False alarms": row["mean"][f"false_alarms@{level}"],
          "Attacks caught": row["mean"][f"detected@{level}"]}
         for name, row in report["test"].items() for level in adapt.COMPARED_BUDGETS
     ])
     base = alt.Chart(rows).encode(
-        x=alt.X("Normal traffic flagged:Q", axis=alt.Axis(format=".0%", tickCount=6)),
+        x=alt.X("False alarms:Q", axis=alt.Axis(format=".0%", tickCount=6)),
         y=alt.Y("Attacks caught:Q", scale=alt.Scale(domain=[0, 1]),
                 axis=alt.Axis(format=".0%", tickCount=5)),
         color=alt.Color(
@@ -359,7 +361,7 @@ def show_adaptation(report: dict) -> None:
             scale=alt.Scale(domain=["Standard", "Adapted"], range=DETECTOR_COLORS),
         ),
         tooltip=["Detector:N", alt.Tooltip("Budget:Q", format=".2%"),
-                 alt.Tooltip("Normal traffic flagged:Q", format=".1%"),
+                 alt.Tooltip("False alarms:Q", format=".1%"),
                  alt.Tooltip("Attacks caught:Q", format=".1%")],
     )
     chart = base.mark_line(strokeWidth=2) + base.mark_circle(size=90, opacity=1)
@@ -370,11 +372,11 @@ def show_adaptation(report: dict) -> None:
         f"left out of both scores. Average of {report['splits']} random samples."
     )
     table = rows.pivot(index="Budget", columns="Detector",
-                       values=["Normal traffic flagged", "Attacks caught"])
+                       values=["False alarms", "Attacks caught"])
     percent = st.column_config.NumberColumn(format="%.1f%%")
     shown = pd.DataFrame({"Budget": [f"{level:.2%}" for level in table.index]})
     for name in ("Standard", "Adapted"):
-        shown[f"{name}: flagged"] = 100 * table["Normal traffic flagged", name].to_numpy()
+        shown[f"{name}: false alarms"] = 100 * table["False alarms", name].to_numpy()
         shown[f"{name}: caught"] = 100 * table["Attacks caught", name].to_numpy()
     st.dataframe(shown, hide_index=True, width="stretch",
                  column_config=dict.fromkeys(shown.columns[1:], percent))

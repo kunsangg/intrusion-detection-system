@@ -39,7 +39,7 @@ def test_numbers_match_the_report(monkeypatch, data_dir, trained):
     shown = metrics(app)
     assert shown["Connections"] == "140"
     assert shown["Attacks caught"] == f"{expected['detection_rate']:.1%}"
-    assert shown["Normal traffic flagged"] == f"{expected['false_alarm_rate']:.1%}"
+    assert shown["False alarms"] == f"{expected['false_alarm_rate']:.1%}"
 
 
 def test_filters_and_budget(monkeypatch, data_dir, trained):
@@ -51,7 +51,7 @@ def test_filters_and_budget(monkeypatch, data_dir, trained):
     app.multiselect[1].set_value(["telnet"]).run()
     assert not app.exception
     assert metrics(app)["Connections"] == "10"
-    assert metrics(app)["Normal traffic flagged"] == "No normal traffic"
+    assert metrics(app)["False alarms"] == "No normal traffic"
 
 
 def test_explains_what_to_do_before_training(monkeypatch, tmp_path):
