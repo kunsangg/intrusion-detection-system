@@ -1,4 +1,4 @@
-"""Command line entry point: ids download | train | train-hybrid | predict | dashboard."""
+"""Command line entry point: see `ids --help`."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import data, hybrid, models, predict, train
+from . import adapt, data, hybrid, models, predict, train
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -37,6 +37,23 @@ def build_parser() -> argparse.ArgumentParser:
     combined.add_argument("--data-dir", type=Path, default=Path("data"))
     combined.add_argument("--models-dir", type=Path, default=Path("models"))
     combined.add_argument("--reports-dir", type=Path, default=Path("reports"))
+
+    local = commands.add_parser(
+        "adapt", help="fit the hybrid detector to your network, to cut false alarms"
+    )
+    local.add_argument("sample", type=Path,
+                       help=f"normal traffic from that network, at least {hybrid.MIN_LOCAL} "
+                            f"records and ideally {adapt.SAMPLE_SIZE:,}, with no attacks in it")
+    local.add_argument("--false-alarm-budget", type=float, default=hybrid.DEFAULT_BUDGET)
+    local.add_argument("--data-dir", type=Path, default=Path("data"))
+    local.add_argument("--models-dir", type=Path, default=Path("models"))
+
+    compare = commands.add_parser(
+        "evaluate-adapt", help="measure what adapting is worth, and write demo files to data/"
+    )
+    compare.add_argument("--data-dir", type=Path, default=Path("data"))
+    compare.add_argument("--models-dir", type=Path, default=Path("models"))
+    compare.add_argument("--reports-dir", type=Path, default=Path("reports"))
 
     classify = commands.add_parser("predict", help="classify traffic in an NSL-KDD format file")
     classify.add_argument("input", type=Path)
@@ -95,6 +112,14 @@ def main(argv: list[str] | None = None) -> int:
             hybrid.run(args.data_dir, args.models_dir, args.reports_dir, args.false_alarm_budget)
             print((args.reports_dir / "hybrid.md").read_text(encoding="utf-8"))
             print(f"Model: {args.models_dir / 'hybrid.joblib'}")
+        elif args.command == "adapt":
+            path = adapt.adapt(
+                args.data_dir, args.models_dir, args.sample, args.false_alarm_budget
+            )
+            print(f"Model: {path}\nUse it with: ids predict FILE --model {path}")
+        elif args.command == "evaluate-adapt":
+            adapt.run_evaluation(args.data_dir, args.models_dir, args.reports_dir)
+            print((args.reports_dir / "adapted.md").read_text(encoding="utf-8"))
         else:
             result = predict.predict(args.model, args.input)
             print(result["prediction"].value_counts().to_string())
@@ -105,6 +130,8 @@ def main(argv: list[str] | None = None) -> int:
         hint = {
             "train": " Run `ids download` first.",
             "train-hybrid": " Run `ids download` first.",
+            "adapt": " Check the path, or run `ids download` first.",
+            "evaluate-adapt": " Run `ids download`, then `ids train-hybrid` first.",
             "predict": " Check the path, or run `ids train-hybrid` first.",
         }
         print(f"error: file not found: {error.filename}.{hint.get(args.command, '')}", file=sys.stderr)

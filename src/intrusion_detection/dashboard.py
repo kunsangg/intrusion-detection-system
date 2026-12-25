@@ -11,7 +11,7 @@ import joblib
 import pandas as pd
 import streamlit as st
 
-from intrusion_detection import data
+from intrusion_detection import adapt, data
 
 DATA_DIR = Path(os.environ.get("IDS_DATA_DIR", "data"))
 MODELS_DIR = Path(os.environ.get("IDS_MODELS_DIR", "models"))
@@ -31,6 +31,7 @@ METHOD_NAMES = {
 # Both are readable on the light and the dark theme.
 BAR_COLOR = "#257de0"
 VALUE_COLOR = "#787878"
+DETECTOR_COLORS = ["#257de0", "#f47230"]
 FEATURE_NAMES = {
     "duration": "Duration (seconds)", "src_bytes": "Bytes sent", "dst_bytes": "Bytes received",
     "land": "Same source and destination", "wrong_fragment": "Bad fragments",
@@ -75,7 +76,7 @@ def load_detector(path: str, modified: float):
 
 
 @st.cache_data(show_spinner="Scoring traffic", max_entries=4)
-def score(_detector, model_version: float, source, source_id: str):
+def score(_detector, model_version: str, source, source_id: str):
     traffic = data.load(source)
     return traffic, _detector.rarity(traffic[data.FEATURES])
 
@@ -110,12 +111,20 @@ def bar_chart(frame: pd.DataFrame, label: str, value: str, percent: bool = False
 
 def choose_source():
     """Return the traffic to analyse and an identifier for caching."""
-    test_file = DATA_DIR / data.TEST_FILE
+    # Once a sample is set aside for adapting, never score on those records.
+    test_file = DATA_DIR / adapt.NETWORK_FILE
+    reduced = test_file.exists()
+    if not reduced:
+        test_file = DATA_DIR / data.TEST_FILE
     options = ["Upload a file"]
     if test_file.exists():
         options.insert(0, "NSL-KDD test file")
     choice = st.sidebar.radio("Traffic source", options)
     if choice != "Upload a file":
+        if reduced:
+            st.sidebar.caption(
+                f"Leaves out the {adapt.SAMPLE_SIZE:,} normal records set aside for adapting."
+            )
         return test_file, f"{test_file}:{test_file.stat().st_mtime}"
     upload = st.sidebar.file_uploader(
         "Traffic file", type=["csv", "txt"],
@@ -124,7 +133,7 @@ def choose_source():
     return (upload, upload.file_id) if upload else (None, "")
 
 
-def show_traffic(detector, model_version: float) -> None:
+def show_traffic(detector, model_version: str) -> None:
     source, source_id = choose_source()
     if source is None:
         st.info("Upload a traffic file in the sidebar to see its alerts.")
@@ -271,7 +280,7 @@ def show_alerts(detector, alerts: pd.DataFrame, labelled: bool) -> None:
 
 
 def show_results() -> None:
-    paths = {name: REPORTS_DIR / f"{name}.json" for name in ("hybrid", "binary")}
+    paths = {name: REPORTS_DIR / f"{name}.json" for name in ("hybrid", "binary", "adapted")}
     reports = {
         name: read_report(str(path), path.stat().st_mtime)
         for name, path in paths.items() if path.exists()
@@ -315,6 +324,9 @@ def show_results() -> None:
         "differs from the training file."
     )
 
+    if "adapted" in reports:
+        show_adaptation(reports["adapted"])
+
     st.subheader("Hybrid detection by attack")
     by_label = {k: v for k, v in chosen["flagged_by_label"].items() if k != "normal"}
     st.dataframe(
@@ -330,17 +342,73 @@ def show_results() -> None:
     )
 
 
+def show_adaptation(report: dict) -> None:
+    st.subheader("Adapting to a new network")
+    rows = pd.DataFrame([
+        {"Detector": name.capitalize(), "Budget": level,
+         "Normal traffic flagged": row["mean"][f"false_alarms@{level}"],
+         "Attacks caught": row["mean"][f"detected@{level}"]}
+        for name, row in report["test"].items() for level in adapt.COMPARED_BUDGETS
+    ])
+    base = alt.Chart(rows).encode(
+        x=alt.X("Normal traffic flagged:Q", axis=alt.Axis(format=".0%", tickCount=6)),
+        y=alt.Y("Attacks caught:Q", scale=alt.Scale(domain=[0, 1]),
+                axis=alt.Axis(format=".0%", tickCount=5)),
+        color=alt.Color(
+            "Detector:N", legend=alt.Legend(orient="top", title=None),
+            scale=alt.Scale(domain=["Standard", "Adapted"], range=DETECTOR_COLORS),
+        ),
+        tooltip=["Detector:N", alt.Tooltip("Budget:Q", format=".2%"),
+                 alt.Tooltip("Normal traffic flagged:Q", format=".1%"),
+                 alt.Tooltip("Attacks caught:Q", format=".1%")],
+    )
+    chart = base.mark_line(strokeWidth=2) + base.mark_circle(size=90, opacity=1)
+    st.altair_chart(chart.properties(height=320), width="stretch")
+    st.caption(
+        "Each point is one false alarm budget. Higher and further left is better. The adapted "
+        f"detector also learned from {report['sample_size']:,} normal test records, which are "
+        f"left out of both scores. Average of {report['splits']} random samples."
+    )
+    table = rows.pivot(index="Budget", columns="Detector",
+                       values=["Normal traffic flagged", "Attacks caught"])
+    percent = st.column_config.NumberColumn(format="%.1f%%")
+    shown = pd.DataFrame({"Budget": [f"{level:.2%}" for level in table.index]})
+    for name in ("Standard", "Adapted"):
+        shown[f"{name}: flagged"] = 100 * table["Normal traffic flagged", name].to_numpy()
+        shown[f"{name}: caught"] = 100 * table["Attacks caught", name].to_numpy()
+    st.dataframe(shown, hide_index=True, width="stretch",
+                 column_config=dict.fromkeys(shown.columns[1:], percent))
+
+
+def choose_detector() -> Path | None:
+    """Pick between the standard and adapted detectors, when both exist."""
+    paths = {
+        "Standard": MODELS_DIR / "hybrid.joblib", "Adapted": MODELS_DIR / "adapted.joblib",
+    }
+    available = [name for name, path in paths.items() if path.exists()]
+    if not available:
+        return None
+    if len(available) == 1:
+        return paths[available[0]]
+    return paths[st.sidebar.radio(
+        "Detector", available,
+        help="The adapted detector was fitted to a sample of normal traffic with `ids adapt`.",
+    )]
+
+
 def main() -> None:
     st.set_page_config(
         page_title="Intrusion detection", page_icon=":material/shield:", layout="wide"
     )
     st.title("Intrusion detection")
-    model_path = MODELS_DIR / "hybrid.joblib"
+    model_path = choose_detector()
     traffic_tab, results_tab = st.tabs(["Traffic", "Model results"])
     with traffic_tab:
-        if model_path.exists():
+        if model_path:
             modified = model_path.stat().st_mtime
-            show_traffic(load_detector(str(model_path), modified), modified)
+            show_traffic(
+                load_detector(str(model_path), modified), f"{model_path.name}:{modified}"
+            )
         else:
             st.info("No trained detector yet. Run `ids download`, then `ids train-hybrid`.")
     with results_tab:

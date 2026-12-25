@@ -1,4 +1,5 @@
 import json
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -7,7 +8,7 @@ import pytest
 pytest.importorskip("streamlit")
 from streamlit.testing.v1 import AppTest
 
-from intrusion_detection import data, hybrid
+from intrusion_detection import adapt, data, hybrid
 
 APP = str(Path(hybrid.__file__).with_name("dashboard.py"))
 
@@ -69,6 +70,20 @@ def test_unusual_features_finds_the_odd_one_out(data_dir):
     assert (top["feature"], top["value"], top["normal_average"]) == ("num_failed_logins", 50, 0)
     plain = detector.unusual_features(record.assign(num_failed_logins=0))
     assert np.abs(plain["deviations"]).max() < 5
+
+
+def test_adapted_detector_and_results(monkeypatch, data_dir, trained, tmp_path):
+    shutil.copytree(trained, tmp_path, dirs_exist_ok=True)
+    shutil.copy(tmp_path / "hybrid.joblib", tmp_path / "adapted.joblib")
+    levels = {f"{m}@{b}": 0.5 for m in ("false_alarms", "detected") for b in adapt.COMPARED_BUDGETS}
+    report = {"sample_size": 2000, "splits": 5,
+              "test": {"standard": {"mean": levels}, "adapted": {"mean": levels}}}
+    (tmp_path / "adapted.json").write_text(json.dumps(report))
+    app = open_app(monkeypatch, data_dir, tmp_path)
+    assert "Adapting to a new network" in [s.value for s in app.subheader]
+    assert app.sidebar.radio[0].options == ["Standard", "Adapted"]
+    app.sidebar.radio[0].set_value("Adapted").run()
+    assert not app.exception
 
 
 def test_uploads(monkeypatch, data_dir, trained):

@@ -28,6 +28,7 @@ from .train import _percent, evaluate, novelty_breakdown
 DEFAULT_BUDGET = 0.02
 REPORTED_BUDGETS = (0.01, 0.02, 0.05)
 FOLDS = 5
+MIN_LOCAL = 500
 
 
 def _clip(values: np.ndarray) -> np.ndarray:
@@ -55,12 +56,30 @@ class HybridDetector:
         self.budget = budget
         self.use_anomaly = use_anomaly
 
-    def fit(self, traffic: pd.DataFrame, labels: pd.Series) -> HybridDetector:
-        """Train on raw features and their "normal" or "attack" labels."""
+    def fit(
+        self, traffic: pd.DataFrame, labels: pd.Series, local_normal: pd.DataFrame | None = None
+    ) -> HybridDetector:
+        """Train on raw features and their "normal" or "attack" labels.
+
+        local_normal is optional normal traffic from the network to protect. Half
+        is added to the training data and half sets the threshold, so the false
+        alarm budget refers to that network instead of the training data.
+        """
         is_normal = (labels == "normal").to_numpy()
-        normal, calibration = train_test_split(
-            traffic[is_normal], test_size=0.2, random_state=models.SEED
-        )
+        normal = traffic[is_normal]
+        if local_normal is None:
+            normal, calibration = train_test_split(
+                normal, test_size=0.2, random_state=models.SEED
+            )
+        else:
+            if len(local_normal) < MIN_LOCAL:
+                raise ValueError(
+                    f"need at least {MIN_LOCAL} normal records to adapt, got {len(local_normal)}"
+                )
+            learn, calibration = train_test_split(
+                local_normal, test_size=0.5, random_state=models.SEED
+            )
+            normal = pd.concat([normal, learn])
         self.classifier_ = models.build("random_forest").fit(
             pd.concat([normal, traffic[~is_normal]]),
             np.repeat(["normal", "attack"], [len(normal), int((~is_normal).sum())]),

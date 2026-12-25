@@ -34,6 +34,7 @@ ids train                             # binary task, all algorithms
 ids train --task family               # attack families
 ids train-hybrid                      # hybrid detector, about a minute
 ids predict data/KDDTest+.txt --output predictions.csv
+ids adapt normal_traffic.csv          # fit the detector to your own network
 ids dashboard                         # open the dashboard in your browser
 ```
 
@@ -54,6 +55,8 @@ detector (`ids train-hybrid`).
   protocol and service, and change the false alarm budget to see the effect on
   alerts. Select an alert to see how that connection differs from normal
   traffic. Alerts can be downloaded as CSV.
+- **Detector**: switch between the standard and adapted detectors, once you have
+  run `ids adapt`.
 - **Model results**: how the hybrid compares with the single algorithms, and
   which attacks it still misses.
 
@@ -94,8 +97,8 @@ Scores on the 22,544-record test file, against the best single algorithm:
   records is flagged, up from 1 in 34.
 - **The false alarm budget did not hold on the test file.** The detector is set
   to flag 2% of normal traffic, and does so on held-out training data. Normal
-  traffic in the test file looks different, so the real rate was 10.3%. Expect
-  to recalibrate on your own traffic.
+  traffic in the test file looks different, so the real rate was 10.3%. Adapting
+  the detector fixes this (see below).
 - **Some attacks still get through.** R2L detection rose from 10.5% to 57.9%,
   and password guessing from 0% to 28.4%. It misses nearly all `snmpgetattack`
   and `mailbomb` records.
@@ -108,6 +111,47 @@ results, so the test file is not completely untouched.
 
 `--false-alarm-budget` changes the trade-off. See the
 [full results](reports/hybrid.md) for 1%, 2% and 5%.
+
+### Adapting to your network
+
+The extra false alarms come from normal traffic that looks unlike the training
+data. Changing the detector's design barely helped. Showing it some local
+traffic did.
+
+`ids adapt FILE` retrains the detector with a sample of normal traffic from your
+network: half to learn from, half to set the threshold. Use about 2,000 records
+(at least 500), and make sure there are no attacks in it, because the detector
+would learn to ignore them.
+
+Results with 2,000 normal test records used to adapt, and left out of the scores
+(mean of five random samples):
+
+| Detector | Budget | False alarms | Attacks detected |
+|---|---|---|---|
+| Standard | 0.1% | 6.8% | 67.6% |
+| Standard | 2% | 10.4% | 88.3% |
+| **Adapted** | **2%** | **2.1%** | 71.1% |
+| **Adapted** | **5%** | **5.1%** | **87.2%** |
+| Adapted | 10% | 10.1% | 94.4% |
+
+- **The budget now holds.** False alarms land close to the chosen limit.
+- **Fewer false alarms still cost some detection.** At 2%, the adapted detector
+  misses more attacks than the standard one. At 5% it halves false alarms and
+  detects about as many. Set this with `--false-alarm-budget`.
+- **Results depend on the sample.** At 2%, detection ranged from 67% to 77%
+  across the five samples.
+- These scores use labelled normal records from the test file, so they are not
+  comparable with published NSL-KDD results.
+
+The method and its 2% default were chosen on the training file, by hiding kinds
+of normal traffic as well as attack types. See the
+[full results](reports/adapted.md). To reproduce them and try the demo:
+
+```
+ids evaluate-adapt                    # about 80 seconds
+ids adapt data/demo_local_normal.csv
+ids dashboard
+```
 
 ### Comparison of single algorithms
 
